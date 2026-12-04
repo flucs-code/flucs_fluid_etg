@@ -1,9 +1,9 @@
 from collections.abc import Callable
 
 import cupy as cp
-
 from flucs.diagnostic import FlucsDiagnostic, FlucsDiagnosticVariable
 from flucs.solvers.fourier.fourier_system_reductions import FourierReductions
+
 
 class HeatfluxDiag(FlucsDiagnostic):
     name = "heatflux"
@@ -14,12 +14,11 @@ class HeatfluxDiag(FlucsDiagnostic):
         reductions = FourierReductions(self.system)
 
         # Diagnostic variables
-        self.add_var(FlucsDiagnosticVariable(
-            name="heatflux",
-            shape=(),
-            dimensions={},
-            is_complex=False
-        ))
+        self.add_var(
+            FlucsDiagnosticVariable(
+                name="heatflux", shape=(), dimensions={}, is_complex=False
+            )
+        )
 
         # Reductions
         self.get_heatflux = reductions.get_reduction(
@@ -32,7 +31,6 @@ class HeatfluxDiag(FlucsDiagnostic):
     def ready(self):
         pass
 
-
     def execute(self):
         fields = self.system.get_fields()
 
@@ -44,72 +42,69 @@ class HeatfluxDiag(FlucsDiagnostic):
 class FreeEnergyDiag(FlucsDiagnostic):
     name = "free_energy"
 
-    get_W: Callable[..., cp.ndarray]
+    get_W: Callable[..., cp.ndarray]  # noqa: N815
     get_heatflux: Callable[..., cp.ndarray]
-    get_dWdt_coll: Callable[..., cp.ndarray]
-    get_dWdt_hyperdissipation_component: Callable[..., cp.ndarray]
+    get_dWdt_coll: Callable[..., cp.ndarray]  # noqa: N815
+    get_dWdt_hyperdissipation_component: Callable[..., cp.ndarray]  # noqa: N815
 
     def init_vars(self):
         reductions = FourierReductions(self.system)
 
         # Diagnostic variables
-        self.add_var(FlucsDiagnosticVariable(
-            name="W",
-            shape=(),
-            dimensions={},
-            is_complex=False
-        ))
-        self.add_var(FlucsDiagnosticVariable(
-            name="dWdt",
-            shape=(),
-            dimensions={},
-            is_complex=False
-        ))
-        self.add_var(FlucsDiagnosticVariable(
-            name="dWdt_coll",
-            shape=(),
-            dimensions={},
-            is_complex=False
-        ))
-        self.add_var(FlucsDiagnosticVariable(
-            name="dWdt_inj",
-            shape=(),
-            dimensions={},
-            is_complex=False
-        ))
-        self.add_var(FlucsDiagnosticVariable(
-            name="dWdt_error",
-            shape=(),
-            dimensions={},
-            is_complex=False
-        ))
+        self.add_var(
+            FlucsDiagnosticVariable(
+                name="W", shape=(), dimensions={}, is_complex=False
+            )
+        )
+        self.add_var(
+            FlucsDiagnosticVariable(
+                name="dWdt", shape=(), dimensions={}, is_complex=False
+            )
+        )
+        self.add_var(
+            FlucsDiagnosticVariable(
+                name="dWdt_coll", shape=(), dimensions={}, is_complex=False
+            )
+        )
+        self.add_var(
+            FlucsDiagnosticVariable(
+                name="dWdt_inj", shape=(), dimensions={}, is_complex=False
+            )
+        )
+        self.add_var(
+            FlucsDiagnosticVariable(
+                name="dWdt_error", shape=(), dimensions={}, is_complex=False
+            )
+        )
 
         for component in self.system.hyperdissipation_components:
-            self.add_var(FlucsDiagnosticVariable(
-                name=f"dWdt_hyperdissipation_{component}",
-                shape=(),
-                dimensions={},
-                is_complex=False
-            ))
+            self.add_var(
+                FlucsDiagnosticVariable(
+                    name=f"dWdt_hyperdissipation_{component}",
+                    shape=(),
+                    dimensions={},
+                    is_complex=False,
+                )
+            )
 
         # Reductions
         self.get_W = reductions.get_reduction(
             reduction_output="scalar",
             functor="FreeEnergy_Functor",
             input_args="FLUCS_COMPLEX*",
-            complex_output=False
+            complex_output=False,
         )
         self.get_heatflux = reductions.get_reduction(
             reduction_output="scalar",
             functor="Heatflux_Functor",
             input_args="FLUCS_COMPLEX*",
-            complex_output=False
+            complex_output=False,
         )
         self.get_dWdt_coll = reductions.get_reduction(
             reduction_output="scalar",
             functor="FreeEnergyColl_Functor",
             input_args="FLUCS_COMPLEX*",
-            complex_output=False
+            complex_output=False,
         )
         self.get_dWdt_hyperdissipation_component = reductions.get_reduction(
             reduction_output="scalar",
@@ -117,7 +112,6 @@ class FreeEnergyDiag(FlucsDiagnostic):
             input_args="FLUCS_COMPLEX*,FLUCS_FLOAT,int",
             complex_output=False,
         )
-
 
     def ready(self):
         pass
@@ -150,7 +144,9 @@ class FreeEnergyDiag(FlucsDiagnostic):
 
         # dWdt_hyperdissipation
         dWdt_hyperdissipation_total = 0.0
-        for index, component in enumerate(self.system.hyperdissipation_components):
+        for index, component in enumerate(
+            self.system.hyperdissipation_components
+        ):
             result = self.get_dWdt_hyperdissipation_component(
                 fields, adaptive_rate, index
             )
@@ -158,7 +154,7 @@ class FreeEnergyDiag(FlucsDiagnostic):
             dWdt_hyperdissipation_component = -result.get().item()
             self.save_data(
                 f"dWdt_hyperdissipation_{component}",
-                dWdt_hyperdissipation_component
+                dWdt_hyperdissipation_component,
             )
             dWdt_hyperdissipation_total += dWdt_hyperdissipation_component
 

@@ -8,10 +8,9 @@ import shutil
 import numpy as np
 import numpy.testing as npt
 import pytest
-from netCDF4 import Dataset
-
 from flucs.testing import create_test_system
 from flucs.utilities.log_handler import FlucsLogHandler
+from netCDF4 import Dataset
 
 ################################################################################
 # Tests
@@ -63,7 +62,9 @@ def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
         # Compare each complex field separately, accumulating norms in double.
         actual_fields = np.array(actual["fields_real"][:], dtype=np.complex128)
         actual_fields += 1j * actual["fields_imag"][:]
-        expected_fields = np.array(expected["fields_real"][:], dtype=np.complex128)
+        expected_fields = np.array(
+            expected["fields_real"][:], dtype=np.complex128
+        )
         expected_fields += 1j * expected["fields_imag"][:]
 
         assert actual_fields.shape == expected_fields.shape

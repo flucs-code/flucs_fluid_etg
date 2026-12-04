@@ -7,10 +7,9 @@ import pathlib as pl
 import numpy as np
 import numpy.testing as npt
 import pytest
-from netCDF4 import Dataset
-
 from flucs.testing import create_test_system
 from flucs.utilities.log_handler import FlucsLogHandler
+from netCDF4 import Dataset
 
 TRANSIENT_TIME = 100.0
 
@@ -52,15 +51,22 @@ def test_mean_heatflux_and_free_energy(tmp_path):
 
         # Require both outputs to cover the complete sampling period.
         assert actual_time[0] <= TRANSIENT_TIME < final_time <= actual_time[-1]
-        assert expected_time[0] <= TRANSIENT_TIME < final_time <= expected_time[-1]
+        assert (
+            expected_time[0] <= TRANSIENT_TIME < final_time <= expected_time[-1]
+        )
 
         # Select saved samples within the same time bounds.
-        actual_mask = (actual_time >= TRANSIENT_TIME) & (actual_time <= final_time)
+        actual_mask = (actual_time >= TRANSIENT_TIME) & (
+            actual_time <= final_time
+        )
         expected_mask = (expected_time >= TRANSIENT_TIME) & (
             expected_time <= final_time
         )
 
-        for diagnostic, name in (("heatflux", "heatflux"), ("free_energy", "W")):
+        for diagnostic, name in (
+            ("heatflux", "heatflux"),
+            ("free_energy", "W"),
+        ):
             actual_values = actual_output.groups[diagnostic][name][:]
             expected_values = expected_output.groups[diagnostic][name][:]
             actual_mean = np.average(actual_values[actual_mask])
