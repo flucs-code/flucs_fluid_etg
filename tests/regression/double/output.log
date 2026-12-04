@@ -1,0 +1,21 @@
+System: CollisionalETGFourier
+Solver: FourierSolver
+Precision: double
+Dealiasing method: two-thirds (rectangular, standard) 
+Effective solved grid: (nz, nx, ny) = (31, 191, 191)
+Timestepping method: Shu-Osher Runge-Kutta 3 (continuous)
+Restart file: /pscratch/sd/t/tadkins/flucs_testing/runtime_testing/etg/double_restart/initial.nc
+cuFFT wrapper: flucs
+netCDF output group: 0
+Hyperdissipation: kperp (normalised)
+Initial condition reality error: 1.665e-15
+Total number of solved modes: 1130911 / 3981312 (28.41%)
+
+[CollisionalETGFourier] WARNING: Skipping linear matrix check.
+
+(0) NVIDIA A100-SXM4-80GB: 1.070 / 79.250 GB (1.35%)
+
+Starting at time 3.000e+03, dt 1.266e-02
+Finished at time 3.001e+03, dt 3.906e-03
+flucs given in 1 second (256 steps).
+
