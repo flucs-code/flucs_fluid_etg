@@ -14,7 +14,6 @@ dynamic = ["version"]
 test = ["pytest>=8"]
 
 [tool.pytest.ini_options]
-addopts = "--strict-markers -m 'not slow'"
 testpaths = ["tests"]
 
 [build-system]
