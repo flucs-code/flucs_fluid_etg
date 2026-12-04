@@ -76,7 +76,7 @@ def test_mean_heatflux_and_free_energy(tmp_path):
             npt.assert_allclose(
                 actual_mean,
                 expected_mean,
-                rtol=0.1,
+                rtol=0.01,
                 atol=0,
                 equal_nan=False,
                 err_msg=f"Mean {diagnostic}/{name}",
