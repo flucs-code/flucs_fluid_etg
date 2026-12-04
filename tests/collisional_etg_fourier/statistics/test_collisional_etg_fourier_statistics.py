@@ -67,8 +67,13 @@ def test_mean_heatflux_and_free_energy(tmp_path):
             ("heatflux", "heatflux"),
             ("free_energy", "W"),
         ):
-            actual_values = actual_output.groups[diagnostic][name][:]
-            expected_values = expected_output.groups[diagnostic][name][:]
+            # Treat missing samples as NaNs so the comparison fails.
+            actual_values = np.ma.filled(
+                actual_output.groups[diagnostic][name][:], np.nan
+            )
+            expected_values = np.ma.filled(
+                expected_output.groups[diagnostic][name][:], np.nan
+            )
             actual_mean = np.average(actual_values[actual_mask])
             expected_mean = np.average(expected_values[expected_mask])
 

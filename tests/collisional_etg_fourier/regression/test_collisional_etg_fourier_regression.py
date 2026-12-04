@@ -54,18 +54,23 @@ def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
     ):
         for name in ("current_time", "current_dt"):
             npt.assert_array_equal(
-                actual[name][...],
-                expected[name][...],
+                np.ma.filled(actual[name][...], np.nan),
+                np.ma.filled(expected[name][...], np.nan),
                 err_msg=name,
             )
 
         # Compare each complex field separately, accumulating norms in double.
-        actual_fields = np.array(actual["fields_real"][:], dtype=np.complex128)
-        actual_fields += 1j * actual["fields_imag"][:]
-        expected_fields = np.array(
-            expected["fields_real"][:], dtype=np.complex128
+        # Missing values must propagate as NaNs rather than being ignored.
+        actual_fields = np.array(
+            np.ma.filled(actual["fields_real"][:], np.nan),
+            dtype=np.complex128,
         )
-        expected_fields += 1j * expected["fields_imag"][:]
+        actual_fields += 1j * np.ma.filled(actual["fields_imag"][:], np.nan)
+        expected_fields = np.array(
+            np.ma.filled(expected["fields_real"][:], np.nan),
+            dtype=np.complex128,
+        )
+        expected_fields += 1j * np.ma.filled(expected["fields_imag"][:], np.nan)
 
         assert actual_fields.shape == expected_fields.shape
         for field in range(len(expected_fields)):
@@ -88,8 +93,8 @@ def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
 
         for name in ("time", "dt"):
             npt.assert_array_equal(
-                actual_output[name][:],
-                expected_output[name][:],
+                np.ma.filled(actual_output[name][:], np.nan),
+                np.ma.filled(expected_output[name][:], np.nan),
                 err_msg=name,
             )
 
@@ -103,8 +108,8 @@ def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
                     diagnostic_atol /= np.min(expected_output["dt"][:])
 
                 npt.assert_allclose(
-                    actual_diag[name][:],
-                    expected_diag[name][:],
+                    np.ma.filled(actual_diag[name][:], np.nan),
+                    np.ma.filled(expected_diag[name][:], np.nan),
                     rtol=rtol,
                     atol=diagnostic_atol,
                     equal_nan=False,
