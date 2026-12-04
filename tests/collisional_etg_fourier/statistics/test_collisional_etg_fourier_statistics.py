@@ -72,7 +72,6 @@ def test_mean_heatflux_and_free_energy(tmp_path):
             actual_mean = np.average(actual_values[actual_mask])
             expected_mean = np.average(expected_values[expected_mask])
 
-            # Allow 10% sampling variability, not precision-level roundoff.
             npt.assert_allclose(
                 actual_mean,
                 expected_mean,
