@@ -20,7 +20,7 @@ from flucs.utilities.log_handler import FlucsLogHandler
 
 @pytest.mark.gpu
 @pytest.mark.parametrize("precision", ("single", "double"))
-def test_restart_regression(tmp_path, precision, tolerances):
+def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
     """
     Reproduce the final fields and diagnostic histories of a short ETG run.
     """
