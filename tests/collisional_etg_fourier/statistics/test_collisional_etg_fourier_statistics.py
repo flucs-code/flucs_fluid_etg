@@ -24,7 +24,7 @@ def test_mean_heatflux_and_free_energy(tmp_path):
     """
     Reproduce the mean heat flux and free energy after the initial transient.
     """
-    reference_dir = pl.Path(__file__).parent
+    reference_dir = pl.Path(__file__).parent / "adkins2023_baseline"
 
     # Run the original single-precision input in an empty directory.
     with (
