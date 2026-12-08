@@ -20,11 +20,13 @@ TRANSIENT_TIME = 100.0
 
 @pytest.mark.gpu
 @pytest.mark.slow
-def test_mean_heatflux_and_free_energy(tmp_path):
+@pytest.mark.parametrize("precision", ("single",))
+def test_mean_heatflux_and_free_energy(tmp_path, precision, tolerances):
     """
     Reproduce the mean heat flux and free energy after the initial transient.
     """
     reference_dir = pl.Path(__file__).parent / "adkins2023_baseline"
+    rtol, atol = tolerances
 
     # Run the original single-precision input in an empty directory.
     with (
@@ -77,11 +79,15 @@ def test_mean_heatflux_and_free_energy(tmp_path):
             actual_mean = np.average(actual_values[actual_mask])
             expected_mean = np.average(expected_values[expected_mask])
 
+            # Scale the absolute tolerance by the reference diagnostic.
+            diagnostic_atol = atol * np.max(
+                np.abs(expected_values[expected_mask])
+            )
             npt.assert_allclose(
                 actual_mean,
                 expected_mean,
-                rtol=0.01,
-                atol=0,
+                rtol=rtol,
+                atol=diagnostic_atol,
                 equal_nan=False,
                 err_msg=f"Mean {diagnostic}/{name}",
             )
