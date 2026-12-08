@@ -2,6 +2,7 @@
 Shared pytest support.
 """
 
+import numpy as np
 import pytest
 
 pytest_plugins = ["flucs.testing.pytest_plugin"]
@@ -16,6 +17,6 @@ def tolerances(precision):
     """
     Default numerical tolerances for each precision.
     """
-    if precision == "single":
-        return 1e-4, 1e-6
-    return 1e-10, 1e-12
+    dtype = np.float32 if precision == "single" else np.float64
+    eps = np.finfo(dtype).eps
+    return eps, 10 * eps
