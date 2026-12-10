@@ -12,8 +12,8 @@
 
 ****************************************************************
 
-2026-12-04 02:33:00
-Version: 0.1.dev506+g3ad3f0961
+2026-12-10 16:45:06
+Version: 0.1.dev524+g47f473e82.d20260918
 
 System: CollisionalETGFourier
 Solver: FourierSolver
@@ -21,43 +21,41 @@ Precision: single
 Dealiasing method: two-thirds (rectangular, standard) 
 Effective solved grid: (nz, nx, ny) = (31, 191, 191)
 Timestepping method: Shu-Osher Runge-Kutta 3 (continuous)
+Restart file: /mnt/users/ivanov/data/flucs/etg_test/repo_baseline_statistics/restart.initial.nc
 cuFFT wrapper: flucs
 netCDF output group: 0
 Hyperdissipation: kperp (normalised)
-Initial condition reality error: 0.000e+00
+Initial condition reality error: 1.475e-06
 Total number of solved modes: 1130911 / 3981312 (28.41%)
 
 [CollisionalETGFourier] WARNING: Skipping linear matrix check.
 
-(0) NVIDIA A100-SXM4-40GB: 0.648 / 39.493 GB (1.64%)
-(1) NVIDIA A100-SXM4-40GB: 0.416 / 39.493 GB (1.05%)
-(2) NVIDIA A100-SXM4-40GB: 0.416 / 39.493 GB (1.05%)
-(3) NVIDIA A100-SXM4-40GB: 0.416 / 39.493 GB (1.05%)
+(0) NVIDIA RTX 6000 Ada Generation: 0.700 / 47.422 GB (1.48%)
 
-Starting at time 0.000e+00, dt 4.000e-02
-(1.573e+02) Est. wall time: 00:00:05:47 (2026-12-04 02:40:20)
-(2.908e+02) Est. wall time: 00:00:06:30 (2026-12-04 02:41:22)
-(4.148e+02) Est. wall time: 00:00:06:40 (2026-12-04 02:41:51)
-(5.432e+02) Est. wall time: 00:00:06:07 (2026-12-04 02:41:37)
-(6.578e+02) Est. wall time: 00:00:06:32 (2026-12-04 02:42:22)
-(7.840e+02) Est. wall time: 00:00:05:37 (2026-12-04 02:41:47)
-(9.286e+02) Est. wall time: 00:00:04:35 (2026-12-04 02:41:03)
-(1.068e+03) Est. wall time: 00:00:04:26 (2026-12-04 02:41:14)
-(1.206e+03) Est. wall time: 00:00:04:10 (2026-12-04 02:41:17)
-(1.321e+03) Est. wall time: 00:00:04:41 (2026-12-04 02:42:07)
-(1.443e+03) Est. wall time: 00:00:04:09 (2026-12-04 02:41:58)
-(1.563e+03) Est. wall time: 00:00:03:52 (2026-12-04 02:42:01)
-(1.672e+03) Est. wall time: 00:00:03:58 (2026-12-04 02:42:26)
-(1.773e+03) Est. wall time: 00:00:03:57 (2026-12-04 02:42:45)
-(1.905e+03) Est. wall time: 00:00:02:44 (2026-12-04 02:41:54)
-(2.040e+03) Est. wall time: 00:00:02:20 (2026-12-04 02:41:49)
-(2.149e+03) Est. wall time: 00:00:02:33 (2026-12-04 02:42:22)
-(2.271e+03) Est. wall time: 00:00:01:56 (2026-12-04 02:42:04)
-(2.401e+03) Est. wall time: 00:00:01:30 (2026-12-04 02:41:57)
-(2.539e+03) Est. wall time: 00:00:01:05 (2026-12-04 02:41:52)
-(2.669e+03) Est. wall time: 00:00:00:49 (2026-12-04 02:41:56)
-(2.791e+03) Est. wall time: 00:00:00:33 (2026-12-04 02:41:59)
-(2.923e+03) Est. wall time: 00:00:00:11 (2026-12-04 02:41:56)
-Finished at time 3.000e+03, dt 1.317e-02
-flucs given in 7 minutes, 43 seconds (236213 steps).
+Starting at time 3.000e+03, dt 1.279e-02
+(3.143e+03) Est. wall time: 00:00:04:26 (2026-12-10 16:49:51)
+(3.282e+03) Est. wall time: 00:00:04:26 (2026-12-10 16:50:05)
+(3.412e+03) Est. wall time: 00:00:04:33 (2026-12-10 16:50:27)
+(3.532e+03) Est. wall time: 00:00:04:49 (2026-12-10 16:50:58)
+(3.628e+03) Est. wall time: 00:00:05:52 (2026-12-10 16:52:15)
+(3.737e+03) Est. wall time: 00:00:04:59 (2026-12-10 16:51:38)
+(3.847e+03) Est. wall time: 00:00:04:46 (2026-12-10 16:51:41)
+(3.974e+03) Est. wall time: 00:00:03:56 (2026-12-10 16:51:07)
+(4.106e+03) Est. wall time: 00:00:03:33 (2026-12-10 16:50:59)
+(4.231e+03) Est. wall time: 00:00:03:33 (2026-12-10 16:51:15)
+(4.363e+03) Est. wall time: 00:00:03:06 (2026-12-10 16:51:04)
+(4.479e+03) Est. wall time: 00:00:03:19 (2026-12-10 16:51:33)
+(4.601e+03) Est. wall time: 00:00:02:53 (2026-12-10 16:51:23)
+(4.735e+03) Est. wall time: 00:00:02:24 (2026-12-10 16:51:09)
+(4.862e+03) Est. wall time: 00:00:02:17 (2026-12-10 16:51:18)
+(4.995e+03) Est. wall time: 00:00:01:55 (2026-12-10 16:51:13)
+(5.108e+03) Est. wall time: 00:00:02:00 (2026-12-10 16:51:33)
+(5.246e+03) Est. wall time: 00:00:01:24 (2026-12-10 16:51:13)
+(5.364e+03) Est. wall time: 00:00:01:23 (2026-12-10 16:51:28)
+(5.494e+03) Est. wall time: 00:00:00:59 (2026-12-10 16:51:20)
+(5.643e+03) Est. wall time: 00:00:00:37 (2026-12-10 16:51:13)
+(5.774e+03) Est. wall time: 00:00:00:26 (2026-12-10 16:51:18)
+(5.908e+03) Est. wall time: 00:00:00:10 (2026-12-10 16:51:18)
+Finished at time 6.000e+03, dt 1.332e-02
+flucs given in 6 minutes, 6 seconds (236950 steps).
 

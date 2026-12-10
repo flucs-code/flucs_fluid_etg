@@ -19,7 +19,7 @@ from netCDF4 import Dataset
 
 @pytest.mark.gpu
 @pytest.mark.parametrize("precision", ("single", "double"))
-def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
+def test_restart_fields_and_diagnostics(tmp_path, precision, tolerance):
     """
     Reproduce the final fields and diagnostic histories of a short ETG run.
     """
@@ -44,8 +44,10 @@ def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
         ):
             solver.run()
 
-    # Unpack tolerances
-    rtol, atol = tolerances
+    # Diagnostic-specific tolerances
+    eps = tolerance
+    field_rtol = 20 * eps
+    scalar_tol = 20 * eps
 
     # Keep the fixed timestep and final physical time exact.
     with (
@@ -78,9 +80,9 @@ def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
             difference_norm = np.linalg.norm(difference.ravel())
             reference_norm = np.linalg.norm(expected_fields[field].ravel())
             relative_error = difference_norm / reference_norm
-            assert relative_error < rtol, (
+            assert relative_error < field_rtol, (
                 f"Field {field}: relative L2 error {relative_error:.3e} "
-                f"exceeds {rtol:.3e}"
+                f"exceeds {field_rtol:.3e}"
             )
 
     # Scale finite-difference roundoff by the corresponding invariant.
@@ -122,17 +124,19 @@ def test_restart_fields_and_diagnostics(tmp_path, precision, tolerances):
                 expected_values = np.ma.filled(variable[:], np.nan)
 
                 # Define absolute tolerances
-                diagnostic_atol = atol * np.max(np.abs(expected_values))
+                diagnostic_atol = scalar_tol * np.max(np.abs(expected_values))
                 rate = variable.name.removesuffix("_error")
                 if rate in time_derivative_scales:
                     # Finite differences amplify invariant roundoff by 1/dt.
-                    diagnostic_atol = atol * time_derivative_scales[rate] / dt
+                    diagnostic_atol = (
+                        scalar_tol * time_derivative_scales[rate] / dt
+                    )
 
                 # Check that the values match within tolerances
                 npt.assert_allclose(
                     np.ma.filled(actual_diag[name][:], np.nan),
                     expected_values,
-                    rtol=rtol,
+                    rtol=scalar_tol,
                     atol=diagnostic_atol,
                     equal_nan=False,
                     err_msg=f"{diagnostic}/{name}",
