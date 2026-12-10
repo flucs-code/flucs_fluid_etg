@@ -12,6 +12,9 @@ from flucs.testing import create_test_system
 from flucs.utilities.log_handler import FlucsLogHandler
 from netCDF4 import Dataset
 
+RTOL = 0.05
+ATOL = 0.001
+
 ################################################################################
 # Helpers
 ################################################################################
@@ -41,13 +44,11 @@ def _sampling_mask(output, duration):
 
 @pytest.mark.gpu
 @pytest.mark.slow
-@pytest.mark.parametrize("precision", ("single",))
-def test_mean_heatflux_and_free_energy(tmp_path, precision, tolerances):
+def test_mean_heatflux_and_free_energy(tmp_path):
     """
     Reproduce the mean heat flux and free energy over the full continuation.
     """
     reference_dir = pl.Path(__file__).parent / "adkins2023_baseline"
-    rtol, atol = tolerances
 
     # Copy the saturated initial state; reference files remain read-only.
     shutil.copy2(
@@ -94,15 +95,11 @@ def test_mean_heatflux_and_free_energy(tmp_path, precision, tolerances):
             actual_mean = np.average(actual_values[actual_mask])
             expected_mean = np.average(expected_values[expected_mask])
 
-            # Scale the absolute tolerance by the reference diagnostic.
-            diagnostic_atol = atol * np.max(
-                np.abs(expected_values[expected_mask])
-            )
             npt.assert_allclose(
                 actual_mean,
                 expected_mean,
-                rtol=rtol,
-                atol=diagnostic_atol,
+                rtol=RTOL,
+                atol=ATOL,
                 equal_nan=False,
                 err_msg=f"Mean {diagnostic}/{name}",
             )
