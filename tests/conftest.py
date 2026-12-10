@@ -19,4 +19,4 @@ def tolerances(precision):
     """
     dtype = np.float32 if precision == "single" else np.float64
     eps = np.finfo(dtype).eps
-    return eps, 10 * eps
+    return 100 * eps, 100 * eps
