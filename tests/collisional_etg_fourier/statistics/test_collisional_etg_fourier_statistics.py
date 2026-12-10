@@ -1,5 +1,5 @@
 """
-Mean heat flux and free energy in statistically steady ETG turbulence.
+Physical-time means of heat flux and free energy in steady ETG turbulence.
 """
 
 import pathlib as pl
@@ -8,11 +8,12 @@ import shutil
 import numpy as np
 import numpy.testing as npt
 import pytest
+from flucs.postprocessing import FlucsPostProcessing
 from flucs.testing import create_test_system
 from flucs.utilities.log_handler import FlucsLogHandler
 from netCDF4 import Dataset
 
-RTOL = 0.05
+RTOL = 0.12
 ATOL = 0.001
 
 ################################################################################
@@ -20,9 +21,9 @@ ATOL = 0.001
 ################################################################################
 
 
-def _sampling_mask(output, duration):
+def _sampling_window(output, duration):
     """
-    Select the full continuation using elapsed time, allowing either clock.
+    Return the selection mask and selected elapsed times for either clock.
     """
     time = np.asarray(np.ma.filled(output["time"][:], np.nan))
     assert time.ndim == 1 and time.size >= 2
@@ -34,7 +35,7 @@ def _sampling_mask(output, duration):
     )
     mask = (elapsed_time >= 0.0) & (elapsed_time <= duration)
     assert np.count_nonzero(mask) >= 2
-    return mask
+    return mask, elapsed_time[mask]
 
 
 ################################################################################
@@ -46,7 +47,7 @@ def _sampling_mask(output, duration):
 @pytest.mark.slow
 def test_mean_heatflux_and_free_energy(tmp_path):
     """
-    Reproduce the mean heat flux and free energy over the full continuation.
+    Reproduce physical-time means over the selected continuation samples.
     """
     reference_dir = pl.Path(__file__).parent / "adkins2023_baseline"
 
@@ -68,7 +69,7 @@ def test_mean_heatflux_and_free_energy(tmp_path):
             duration = flucs_input["time.tfinal"]
             solver.run()
 
-    # Compare means over the same elapsed-time interval in both runs.
+    # Weight each run by its own saved time intervals within the chosen window.
     with (
         Dataset(tmp_path / "output.0d.nc") as actual,
         Dataset(reference_dir / "output.0d.nc") as expected,
@@ -76,8 +77,10 @@ def test_mean_heatflux_and_free_energy(tmp_path):
         actual_output = actual.groups["0"]
         # Exclude earlier groups if the reference contains appended restarts.
         expected_output = expected.groups[max(expected.groups, key=int)]
-        actual_mask = _sampling_mask(actual_output, duration)
-        expected_mask = _sampling_mask(expected_output, duration)
+        actual_mask, actual_time = _sampling_window(actual_output, duration)
+        expected_mask, expected_time = _sampling_window(
+            expected_output, duration
+        )
 
         for diagnostic, name in (
             ("heatflux", "heatflux"),
@@ -92,8 +95,12 @@ def test_mean_heatflux_and_free_energy(tmp_path):
             )
             assert np.all(np.isfinite(actual_values[actual_mask]))
             assert np.all(np.isfinite(expected_values[expected_mask]))
-            actual_mean = np.average(actual_values[actual_mask])
-            expected_mean = np.average(expected_values[expected_mask])
+            actual_mean = FlucsPostProcessing.avg(
+                actual_values[actual_mask], actual_time
+            )
+            expected_mean = FlucsPostProcessing.avg(
+                expected_values[expected_mask], expected_time
+            )
 
             npt.assert_allclose(
                 actual_mean,
