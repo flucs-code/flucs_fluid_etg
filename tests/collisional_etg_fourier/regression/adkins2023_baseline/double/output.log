@@ -1,0 +1,38 @@
+
+****************************************************************
+
+             ██████  ████
+            ███░░███░░███
+           ░███ ░░░  ░███  █████ ████  ██████   █████
+          ███████    ░███ ░░███ ░███  ███░░███ ███░░
+         ░░░███░     ░███  ░███ ░███ ░███ ░░░ ░░█████
+           ░███      ░███  ░███ ░███ ░███  ███ ░░░░███
+           █████     █████ ░░████████░░██████  ██████
+          ░░░░░     ░░░░░   ░░░░░░░░  ░░░░░░  ░░░░░░
+
+****************************************************************
+
+2026-12-10 16:54:56
+Version: 0.1.dev524+g47f473e82.d20260918
+
+System: CollisionalETGFourier
+Solver: FourierSolver
+Precision: double
+Dealiasing method: two-thirds (rectangular, standard) 
+Effective solved grid: (nz, nx, ny) = (31, 191, 191)
+Timestepping method: Shu-Osher Runge-Kutta 3 (continuous)
+Restart file: /mnt/users/ivanov/data/flucs/etg_test/repo_regression/double/restart.initial.nc
+cuFFT wrapper: flucs
+netCDF output group: 0
+Hyperdissipation: kperp (normalised)
+Initial condition reality error: 1.475e-06
+Total number of solved modes: 1130911 / 3981312 (28.41%)
+
+[CollisionalETGFourier] WARNING: Skipping linear matrix check.
+
+(0) NVIDIA RTX 6000 Ada Generation: 0.945 / 47.422 GB (1.99%)
+
+Starting at time 3.000e+03, dt 1.279e-02
+Finished at time 3.001e+03, dt 3.906e-03
+flucs given in 3 seconds (256 steps).
+

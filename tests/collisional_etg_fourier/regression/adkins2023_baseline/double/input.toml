@@ -1,0 +1,69 @@
+[setup]
+solver = "FourierSolver"
+system = "CollisionalETGFourier"
+linear = false
+precision = "double"
+check_linear_matrix = false
+compiler_flags = ["--use_fast_math", "-D__NV_NO_VECTOR_DEPRECATION_DIAG"]
+
+[parameters]
+kappaT = 1.0
+kappaN = 0.0
+kappaB = 0.0
+
+[dimensions]
+Lx = 40.0
+Ly = 40.0
+Lz = 20.0
+
+nx = 288
+ny = 288
+nz = 48
+
+[dealiasing]
+method = "two-thirds"
+
+[timestepping]
+method = "ssprk3"
+
+[time]
+dt_max = 0.00390625
+max_cfl = 1.25
+tfinal = 1.0
+dt_method = "continuous"
+
+[init]
+method = "gaussian"
+amplitude = 1e-4
+
+[restart]
+write_restart_file = true
+restart_if_exists = false
+restart_from = "restart.initial.nc"
+write_steps = 10000
+
+[hyperdissipation]
+kperp = 100.0 #5e-4
+kperp_power = 2
+kperp_normalised = true
+kperp_adaptive = false
+
+[output]
+write_steps = 256
+
+[output.time]
+save_steps = 1
+diags = ["heatflux"]
+
+[output.0d]
+save_steps = 1
+diags = ["heatflux", "free_energy"]
+
+[output.3d]
+save_steps = -1
+
+[output.realspace]
+save_steps = -1
+diags = [
+    {name = "realspace_data", options = { locations = [":,0,:,:"]}},
+]

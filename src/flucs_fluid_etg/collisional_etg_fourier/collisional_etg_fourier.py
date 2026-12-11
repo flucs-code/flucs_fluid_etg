@@ -3,21 +3,21 @@ Pseudospectral Fourier implementation of collisional ETG model of Adkins et al.
 (2023).The nonlinear term is handled explicitly using the Adams-Bashforth
 3-step method.
 """
+
 from typing import ClassVar
 
 import cupy as cp
 import numpy as np
-
-from .collisional_etg_fourier_diagnostics import HeatfluxDiag
-from .collisional_etg_fourier_diagnostics import FreeEnergyDiag
-
 from flucs.diagnostic import FlucsDiagnostic
-from flucs.utilities.cupy import KernelWrapper
 from flucs.solvers.fourier.fourier_system import FourierSystem
+from flucs.utilities.cupy import KernelWrapper
+
+from .collisional_etg_fourier_diagnostics import FreeEnergyDiag, HeatfluxDiag
 
 
 class CollisionalETGFourier(FourierSystem):
     """Fourier solver for the 3D collisional ETG system."""
+
     number_of_fields = 2
     number_of_dft_derivatives = 3
     number_of_dft_bits = 2
@@ -26,14 +26,12 @@ class CollisionalETGFourier(FourierSystem):
     phi: list
     T: list
 
-    # CUDA grids and kernels 
+    # CUDA grids and kernels
     find_derivatives_kernel: KernelWrapper
     find_nonlinear_bits_kernel: KernelWrapper
 
     # Supported diagnostics
-    diags: ClassVar[set[type[FlucsDiagnostic]]] = {
-        HeatfluxDiag, FreeEnergyDiag
-    }
+    diags: ClassVar[set[type[FlucsDiagnostic]]] = {HeatfluxDiag, FreeEnergyDiag}
 
     def ready(self):
         # Anything system-specific goes here
@@ -42,9 +40,7 @@ class CollisionalETGFourier(FourierSystem):
     def register_kernels(self):
         super().register_kernels()
 
-        nonlinear_bits_shared_mem = (
-            self.cuda_block_size * self.float().nbytes
-        )
+        nonlinear_bits_shared_mem = self.cuda_block_size * self.float().nbytes
 
         # System-specific kernels
         self.find_derivatives_kernel = KernelWrapper(
@@ -111,19 +107,31 @@ class CollisionalETGFourier(FourierSystem):
         super()._allocate_memory()
 
         # Direct pointers to fields
-        self.phi = [cp.ndarray((self.nz, self.nx, self.half_ny),
-                               dtype=self.complex,
-                               memptr=self.fields[0][0, 0, 0, 0].data),
-                    cp.ndarray((self.nz, self.nx, self.half_ny),
-                               dtype=self.complex,
-                               memptr=self.fields[1][0, 0, 0, 0].data),]
+        self.phi = [
+            cp.ndarray(
+                (self.nz, self.nx, self.half_ny),
+                dtype=self.complex,
+                memptr=self.fields[0][0, 0, 0, 0].data,
+            ),
+            cp.ndarray(
+                (self.nz, self.nx, self.half_ny),
+                dtype=self.complex,
+                memptr=self.fields[1][0, 0, 0, 0].data,
+            ),
+        ]
 
-        self.T = [cp.ndarray((self.nz, self.nx, self.half_ny),
-                             dtype=self.complex,
-                             memptr=self.fields[0][1, 0, 0, 0].data),
-                  cp.ndarray((self.nz, self.nx, self.half_ny),
-                             dtype=self.complex,
-                             memptr=self.fields[1][1, 0, 0, 0].data),]
+        self.T = [
+            cp.ndarray(
+                (self.nz, self.nx, self.half_ny),
+                dtype=self.complex,
+                memptr=self.fields[0][1, 0, 0, 0].data,
+            ),
+            cp.ndarray(
+                (self.nz, self.nx, self.half_ny),
+                dtype=self.complex,
+                memptr=self.fields[1][1, 0, 0, 0].data,
+            ),
+        ]
 
         # All fields and derivatives to be transformed to real space
         # are kept in one huge array (dft_derivatives).
@@ -137,7 +145,7 @@ class CollisionalETGFourier(FourierSystem):
         # 1 dyphi * T
 
         # The arrays for the above are handled by FourierSystem.
-        # There are no system-specific arrays that we need to allocate here 
+        # There are no system-specific arrays that we need to allocate here
 
     def _interpret_input(self):
         """Checks if the input file makes sense"""
@@ -157,22 +165,21 @@ class CollisionalETGFourier(FourierSystem):
 
         if coeffa < 0:
             coeffa = (
-                (217/64 + 151/(8 * np.sqrt(2) * charge) + 9/(2 * charge**2))
-                / (1 + 61/(8 * np.sqrt(2) * charge) + 9/(2 * charge**2))
-            )
+                217 / 64 + 151 / (8 * np.sqrt(2) * charge) + 9 / (2 * charge**2)
+            ) / (1 + 61 / (8 * np.sqrt(2) * charge) + 9 / (2 * charge**2))
 
         if coeffb < 0:
             coeffb = 2.5 * (
-                (33/16 + 45/(8 * np.sqrt(2) * charge))
-                / (1 + 61/(8 * np.sqrt(2) * charge) + 9/(2 * charge**2))
+                (33 / 16 + 45 / (8 * np.sqrt(2) * charge))
+                / (1 + 61 / (8 * np.sqrt(2) * charge) + 9 / (2 * charge**2))
             )
 
         if coeffc < 0:
             coeffc = 6.25 * (
-                (13/4 + 45/(8 * np.sqrt(2) * charge))
-                / (1 + 61/(8 * np.sqrt(2) * charge) + 9/(2 * charge**2))
+                (13 / 4 + 45 / (8 * np.sqrt(2) * charge))
+                / (1 + 61 / (8 * np.sqrt(2) * charge) + 9 / (2 * charge**2))
             )
-            coeffc = coeffc - (coeffb**2)/coeffa
+            coeffc = coeffc - (coeffb**2) / coeffa
 
         # Hack, remove, cannot push this kind of stuff...
         self.input._initialised = False
@@ -184,24 +191,29 @@ class CollisionalETGFourier(FourierSystem):
     def setup_cuda_definitions(self) -> None:
         # System-specific constants for the kernels
 
-        self.module_options.define_float("KAPPAT",
-                                            self.input["parameters.kappaT"])
-        self.module_options.define_float("KAPPAN",
-                                            self.input["parameters.kappaN"])
-        self.module_options.define_float("KAPPAB",
-                                            self.input["parameters.kappaB"])
+        self.module_options.define_float(
+            "KAPPAT", self.input["parameters.kappaT"]
+        )
+        self.module_options.define_float(
+            "KAPPAN", self.input["parameters.kappaN"]
+        )
+        self.module_options.define_float(
+            "KAPPAB", self.input["parameters.kappaB"]
+        )
 
-        self.module_options.define_float("COEFFA",
-                                            self.input["parameters.coeffa"])
-        self.module_options.define_float("COEFFB",
-                                            self.input["parameters.coeffb"])
-        self.module_options.define_float("COEFFC",
-                                            self.input["parameters.coeffc"])
+        self.module_options.define_float(
+            "COEFFA", self.input["parameters.coeffa"]
+        )
+        self.module_options.define_float(
+            "COEFFB", self.input["parameters.coeffb"]
+        )
+        self.module_options.define_float(
+            "COEFFC", self.input["parameters.coeffc"]
+        )
 
         charge = self.input["parameters.charge"]
         tratio = self.input["parameters.tratio"]
-        self.module_options.define_float("TAUBAR",
-                                            tratio / charge)
+        self.module_options.define_float("TAUBAR", tratio / charge)
 
         # Call this setup the CUDA definitions
         super().setup_cuda_definitions()
@@ -210,7 +222,14 @@ class CollisionalETGFourier(FourierSystem):
         # Do anything model-specific here, then call the parent's method
         super().begin_time_step()
 
-    def compute_nonlinear_terms(self, current_dt, current_time, current_step, fields: cp.ndarray, calculate_cfl) -> None:
+    def compute_nonlinear_terms(
+        self,
+        current_dt,
+        current_time,
+        current_step,
+        fields: cp.ndarray,
+        calculate_cfl,
+    ) -> None:
         """
         Computes the nonlinear terms for the supplied fields. Here, we also
         determine the nonlinear CFL coefficient.
@@ -230,16 +249,12 @@ class CollisionalETGFourier(FourierSystem):
     def compute_linear_matrix_reference(self) -> np.ndarray:
         # Initialise linear matrix
         linear_matrix = np.zeros(
-            (
-                self.number_of_fields,
-                self.number_of_fields,
-                *self.half_tuple
-            ),
+            (self.number_of_fields, self.number_of_fields, *self.half_tuple),
             dtype=self.complex,
         )
 
         # Get wavenumbers
-        kz, kx, ky = self.get_broadcast_wavenumbers()
+        kz, _kx, ky = self.get_broadcast_wavenumbers()
 
         # Get parameters
         kappaT = self.input["parameters.kappaT"]
@@ -273,9 +288,8 @@ class CollisionalETGFourier(FourierSystem):
         )
 
         # T-T
-        linear_matrix[1, 1, :, :, :] = (
-            (2.0 / 3.0) * (coeffc + coeffa * (1.0 + coeffb/coeffa)**2) * (kz**2)
-            + 1j * (14.0 / 3.0) * kappaB * ky
-        )
+        linear_matrix[1, 1, :, :, :] = (2.0 / 3.0) * (
+            coeffc + coeffa * (1.0 + coeffb / coeffa) ** 2
+        ) * (kz**2) + 1j * (14.0 / 3.0) * kappaB * ky
 
         return linear_matrix
